@@ -1,18 +1,28 @@
 class Caro:
-    def __init__(self):
-        self.board = [
-            [None, None, None, None, None],
-            [None, None, None, None, None],
-            [None, None, None, None, None],
-            [None, None, None, None, None],
-            [None, None, None, None, None]
-        ]
+    def __init__(self, size):
+        self.board = []
+        if size == 5:
+            self.board = [
+                [None, None, None, None, None],
+                [None, None, None, None, None],
+                [None, None, None, None, None],
+                [None, None, None, None, None],
+                [None, None, None, None, None]
+            ]
+        elif size == 3:
+            self.board = [
+                [None, None, None],
+                [None, None, None],
+                [None, None, None]
+            ]
+
         self.winner = None
         self.turn = 'X'
         self.start = False
+        self.size = size
     
     def valid_move(self, position: tuple):
-        if (position[0] >= 5 or position[0] <0) or (position[1] >= 5 or position[1] <0):
+        if (position[0] >= self.size or position[0] <0) or (position[1] >= self.size or position[1] <0):
             return False
         if self.board[position[0]][position[1]] != None:
             return False   
@@ -29,74 +39,50 @@ class Caro:
                 
     def is_over(self):
         # Row check
-        for eachRow in range(5):
+        for eachRow in range(self.size):
             symbol = self.board[eachRow][0]
-            for eachColumn in range(1,5):
+            for eachColumn in range(1,self.size):
                 if symbol != self.board[eachRow][eachColumn] or symbol == None:
                     break
-                if eachColumn == 4:
-                    self.board = [
-                        [None, None, None, None, None],
-                        [None, None, None, None, None],
-                        [None, None, None, None, None],
-                        [None, None, None, None, None],
-                        [None, None, None, None, None]
-                    ]
-                    for i in range(5):
+                if eachColumn == self.size - 1:
+                    self.reset_board()
+                    for i in range(self.size):
                         self.board[eachRow][i] = symbol
                     self.winner = symbol
                     return True
                 
         # Column check
-        for eachColumn in range(5):
+        for eachColumn in range(self.size):
             symbol = self.board[0][eachColumn]
-            for eachRow in range(1,5):
+            for eachRow in range(1,self.size):
                 if symbol != self.board[eachRow][eachColumn] or symbol == None:
                     break
-                if eachRow == 4:
-                    self.board = [
-                        [None, None, None, None, None],
-                        [None, None, None, None, None],
-                        [None, None, None, None, None],
-                        [None, None, None, None, None],
-                        [None, None, None, None, None]
-                    ]
-                    for i in range(5):
+                if eachRow == self.size - 1:
+                    self.reset_board()
+                    for i in range(self.size):
                         self.board[i][eachColumn] = symbol
                     self.winner = symbol
                     return True
         
         # Diagonal check
         symbol = self.board[0][0]
-        for i in range(1,5):
+        for i in range(1,self.size):
             if symbol != self.board[i][i] or symbol == None:
                 break
-            if i == 4:
-                self.board = [
-                    [None, None, None, None, None],
-                    [None, None, None, None, None],
-                    [None, None, None, None, None],
-                    [None, None, None, None, None],
-                    [None, None, None, None, None]
-                ]
-                for i in range(5):
+            if i == self.size - 1:
+                self.reset_board()
+                for i in range(self.size):
                     self.board[i][i] = symbol
                 self.winner = symbol 
                 return True
         row = 1
-        column = 3
-        symbol = self.board[0][4]
-        while row < 5:
+        column = self.size - 2
+        symbol = self.board[0][self.size - 1]
+        while row < self.size:
             if symbol != self.board[row][column] or symbol == None:
                 return False
-            if row == 4:
-                self.board = [
-                    [None, None, None, None, None],
-                    [None, None, None, None, None],
-                    [None, None, None, None, None],
-                    [None, None, None, None, None],
-                    [None, None, None, None, None]
-                ]
+            if row == self.size - 1:
+                self.reset_board()
                 while row >= 0:
                     self.board[row][column] = symbol
                     row -= 1
@@ -108,20 +94,19 @@ class Caro:
         return False
     
     def full(self):
-        for row in range(5):
-            for column in range(5):
+        for row in range(self.size):
+            for column in range(self.size):
                 if self.board[row][column] == None:            
                     return False
         return True
     
+    def reset_board(self):
+        for row in range(self.size):
+            for column in range(self.size):
+                self.board[row][column] = None
+    
     def refresh(self):
-        self.board = [
-            [None, None, None, None, None],
-            [None, None, None, None, None],
-            [None, None, None, None, None],
-            [None, None, None, None, None],
-            [None, None, None, None, None]
-        ]
+        self.reset_board()
         self.winner = None
         self.turn = 'X'
     
